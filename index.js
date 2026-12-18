@@ -15,8 +15,8 @@ const path = require('path');
 const readline = require('readline');
 const { execSync } = require('child_process');
 
-const STICKER_PATH = path.join(process.env.HOME, 'wa_voice_sticker', 'stickers', 'maalesh.webp');
-const AUDIO_PATH = path.join(process.env.HOME, 'wa_voice_sticker', 'audios', 'maalesh.ogg');
+const STICKER_PATH = path.join(__dirname, 'assets', 'maalesh.webp');
+const AUDIO_PATH = path.join(__dirname, 'assets', 'maalesh.ogg');
 const AUTH_DIR = path.join(__dirname, 'auth_maalesh');
 const TMP_DIR = path.join(__dirname, 'tmp');
 

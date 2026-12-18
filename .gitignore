@@ -4,3 +4,4 @@ tmp/
 *.log
 .env
 index.js.backup
+*.backup
