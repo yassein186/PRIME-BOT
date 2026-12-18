@@ -296,6 +296,9 @@ if (quotedVideo && text.includes('sound')) {
 • menu : عرض قائمة الأوامر
 • .menu : عرض القائمة
 
+📞 CONTACT DEVELOPER
+https://wa.me/201008929412
+
 ━━━━━━━━━━━━━━
 👑 『PRIME』
 by Yassein Hussein`;
