@@ -3,8 +3,15 @@
 set -e
 cd "$(dirname "$0")"
 
-echo "👑 Updating PRIME..."
+echo "===================================="
+echo "          PRIME UPDATER"
+echo "===================================="
+echo "[+] Downloading updates..."
 git pull --ff-only
+
+echo "[+] Installing dependencies..."
 npm install
 
-echo "✅ PRIME updated successfully!"
+echo ""
+echo "[✓] PRIME updated successfully!"
+echo "===================================="

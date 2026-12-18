@@ -139,6 +139,18 @@ function convertVideoWithAudio(videoBuffer) {
     if (fs.existsSync(output)) fs.unlinkSync(output);
   }
 }
+function showPrimeBanner() {
+  console.log('\n====================================');
+  console.log('             PRIME BOT');
+  console.log('        BY YASSEIN HUSSEIN');
+  console.log('====================================');
+  console.log('[+] Starting PRIME...');
+  console.log('[+] Loading WhatsApp modules...');
+  console.log('[+] Preparing connection...');
+  console.log('\n        POWERED BY PRIME');
+  console.log('====================================\n');
+}
+
 async function startBot() {
   const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
   const { version } = await fetchLatestBaileysVersion();
@@ -160,21 +172,21 @@ async function startBot() {
       pairingRequested = true;
       try {
         await new Promise((r) => setTimeout(r, 1500));
-        console.log('\n--- ربط واتساب بكود الربط (Pairing Code) ---');
-        const phoneNumber = await askQuestion('اكتب رقم الواتساب بكود الدولة بدون + أو أصفار (مثال 2010...): ');
+        console.log('\n--- WhatsApp Pairing Setup (Pairing Code) ---');
+        const phoneNumber = await askQuestion('Enter your WhatsApp number with country code (without + or leading zeros): ');
         const code = await sock.requestPairingCode(phoneNumber);
-        console.log('\nكود الربط الخاص بك هو:', code);
-        console.log('افتح واتساب -> Linked Devices -> Link with phone number instead وأدخل الكود.\n');
+        console.log('\nYour pairing code is:', code);
+        console.log('Open WhatsApp -> Linked Devices -> Link with phone number instead, then enter the code.\n');
       } catch (err) {
         pairingRequested = false;
-        console.error('تعذر طلب كود الربط الآن، جاري المحاولة مرة أخرى...', err?.output?.statusCode || err?.message);
+        console.error('Could not request pairing code. Retrying...', err?.output?.statusCode || err?.message);
       }
     }
 
     if (connection === 'close') {
       const statusCode = lastDisconnect?.error?.output?.statusCode;
       const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
-      console.log('انقطع الاتصال، رمز الحالة:', statusCode, '| إعادة المحاولة:', shouldReconnect);
+      console.log('Connection closed. Status code:', statusCode, '| Reconnect:', shouldReconnect);
       if (shouldReconnect) {
         startBot();
       } else {
@@ -184,7 +196,7 @@ async function startBot() {
       }
     } else if (connection === 'open') {
       pairingRequested = false;
-      console.log('تم الاتصال بواتساب بنجاح! بوت PRIME جاهز.');
+      console.log('WhatsApp connected successfully! PRIME BOT is ready.');
     }
   });
 
@@ -201,7 +213,7 @@ async function startBot() {
 // Sound Sticker
 if (quotedVideo && text.includes('صوت')) {
   try {
-    console.log('جاري تجهيز Sound Sticker...');
+    console.log('Preparing Sound Sticker...');
 
     const videoBuffer = await downloadVideoBuffer(quotedVideo);
     const stickerBuffer = await addStickerMetadata(convertVideoToSticker(videoBuffer));
@@ -222,7 +234,7 @@ if (quotedVideo && text.includes('صوت')) {
     );
 
     if (!stickerMedia.stickerMessage || !audioMedia.audioMessage) {
-      throw new Error('فشل تجهيز ملفات الملصق أو الصوت');
+      throw new Error('Failed to prepare sticker or audio files');
     }
 
     const stickerMessage = stickerMedia.stickerMessage;
@@ -245,23 +257,23 @@ if (quotedVideo && text.includes('صوت')) {
       { messageId: generated.key.id }
     );
 
-    console.log('تم إرسال Sound Sticker');
+    console.log('Sound Sticker sent successfully.');
   } catch (err) {
     console.error('Sound Sticker error:', err?.stack || err);
   }
 
   return;
 }
-// 1) تحويل فيديو تم الرد عليه بكلمة الأمر إلى استيكر
+// 1) Convert a replied video into a sticker using the command
     if (quotedVideo && text.includes(STICKER_TRIGGER)) {
       try {
-        console.log('جاري تحويل الفيديو المقتبس إلى استيكر...');
+        console.log('Converting quoted video to sticker...');
         const videoBuffer = await downloadVideoBuffer(quotedVideo);
         const stickerBuffer = await addStickerMetadata(convertVideoToSticker(videoBuffer));
         await sock.sendMessage(jid, { sticker: stickerBuffer }, { quoted: msg });
-        console.log('تم إرسال الاستيكر بنجاح.');
+        console.log('Sticker sent successfully.');
       } catch (err) {
-        console.error('حدث خطأ أثناء تحويل أو إرسال الاستيكر:', err?.message || err);
+        console.error('Error converting or sending sticker:', err?.message || err);
       }
       return;
     }
@@ -293,7 +305,7 @@ by Yassein Hussein`;
       return;
     }
 
-    // تجاهل رسائل البوت في باقي الأوامر
+    // Ignore the bot's own messages in other commands
     if (msg.key.fromMe) return;
 
     if (text.includes('maalesh')) {
@@ -301,7 +313,7 @@ by Yassein Hussein`;
         if (fs.existsSync(STICKER_PATH)) {
           await sock.sendMessage(jid, { sticker: await addStickerMetadata(fs.readFileSync(STICKER_PATH)) }, { quoted: msg });
         } else {
-          console.log('ملف الاستيكر غير موجود في:', STICKER_PATH);
+          console.log('Sticker file not found:', STICKER_PATH);
         }
 
         if (fs.existsSync(AUDIO_PATH)) {
@@ -315,13 +327,14 @@ by Yassein Hussein`;
             { quoted: msg }
           );
         } else {
-          console.log('ملف الصوت غير موجود في:', AUDIO_PATH);
+          console.log('Audio file not found:', AUDIO_PATH);
         }
       } catch (err) {
-        console.error('حدث خطأ أثناء إرسال الرد:', err);
+        console.error('Error sending response:', err);
       }
     }
   });
 }
 
+showPrimeBanner();
 startBot();
