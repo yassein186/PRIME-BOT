@@ -211,7 +211,7 @@ async function startBot() {
       msg.message.extendedTextMessage?.contextInfo?.quotedMessage?.videoMessage ||
       null;
 // Sound Sticker
-if (quotedVideo && text.includes('صوت')) {
+if (quotedVideo && text.includes('sound')) {
   try {
     console.log('Preparing Sound Sticker...');
 
@@ -290,8 +290,7 @@ if (quotedVideo && text.includes('صوت')) {
 
 🎨 STICKERS
 • sticker : تحويل الفيديو إلى استيكر
-• maalesh : إرسال الاستيكر والصوت
-• صوت : إنشاء Sound Sticker من فيديو
+• Sound : إنشاء Sound Sticker من فيديو
 
 🤖 GENERAL
 • menu : عرض قائمة الأوامر
@@ -307,32 +306,6 @@ by Yassein Hussein`;
 
     // Ignore the bot's own messages in other commands
     if (msg.key.fromMe) return;
-
-    if (text.includes('maalesh')) {
-      try {
-        if (fs.existsSync(STICKER_PATH)) {
-          await sock.sendMessage(jid, { sticker: await addStickerMetadata(fs.readFileSync(STICKER_PATH)) }, { quoted: msg });
-        } else {
-          console.log('Sticker file not found:', STICKER_PATH);
-        }
-
-        if (fs.existsSync(AUDIO_PATH)) {
-          await sock.sendMessage(
-            jid,
-            {
-              audio: fs.readFileSync(AUDIO_PATH),
-              mimetype: 'audio/ogg; codecs=opus',
-              ptt: true
-            },
-            { quoted: msg }
-          );
-        } else {
-          console.log('Audio file not found:', AUDIO_PATH);
-        }
-      } catch (err) {
-        console.error('Error sending response:', err);
-      }
-    }
   });
 }
 
